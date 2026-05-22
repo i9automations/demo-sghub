@@ -1,0 +1,195 @@
+/* Next - Dash design tokens — light cream theme with glassmorphic surfaces */
+
+:root {
+  /* Surfaces (RGB for Tailwind alpha) */
+  --sg-bg:             244 243 239;
+  --sg-page:           #f4f3ef;
+  --sg-page-soft:      #ebe9e4;
+  --sg-page-text:      #141414;
+  --sg-page-muted:     rgba(20,20,20,0.58);
+  --sg-page-faint:     rgba(20,20,20,0.34);
+  --sg-surface:        255 255 255;
+  --sg-surface-alt:    248 247 244;
+  --sg-surface-deep:   #ebe9e4;
+  --sg-surface-raise:  #ffffff;
+  --sg-surface-header: 241 240 236;
+  --sg-surface-hover:  #f1efea;
+
+  /* Borders */
+  --sg-page-border:    rgba(20,20,20,0.10);
+  --sg-page-border-2:  rgba(20,20,20,0.16);
+  --sg-border:         rgba(20,20,20,0.10);
+  --sg-border-subtle:  rgba(20,20,20,0.06);
+  --sg-border-mid:     rgba(20,20,20,0.14);
+  --sg-border-strong:  rgba(20,20,20,0.22);
+
+  /* Text (RGB for Tailwind alpha) */
+  --sg-text-primary:   20 20 20;
+  --sg-text-secondary: rgba(20,20,20,0.68);
+  --sg-text-tertiary:  rgba(20,20,20,0.46);
+  --sg-text-disabled:  rgba(20,20,20,0.30);
+
+  /* Typography */
+  --sg-font:       'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --sg-font-brand: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+
+  /* Type scale */
+  --sg-text-2xl:  1.75rem;
+  --sg-text-xl:   1.25rem;
+  --sg-text-lg:   1rem;
+  --sg-text-base: 0.875rem;
+  --sg-text-sm:   0.8125rem;
+  --sg-text-xs:   0.6875rem;
+
+  /* Interactive states */
+  --sg-hover-bg:   rgba(20,20,20,0.035);
+  --sg-active-bg:  rgba(20,20,20,0.07);
+
+  /* Semantic colors (RGB for Tailwind alpha) */
+  --sg-success:     21 150 93;
+  --sg-success-bg:  rgba(21,150,93,0.10);
+  --sg-danger:      201 38 38;
+  --sg-danger-bg:   rgba(201,38,38,0.10);
+  --sg-warning:     161 119 34;
+  --sg-warning-bg:  rgba(161,119,34,0.10);
+  --sg-info:        90 90 90;
+  --sg-info-bg:     rgba(20,20,20,0.06);
+
+  /* Channel colors — muted metallics (Next-Dash palette) */
+  --sg-ml:      180 178 172;
+  --sg-ns:      128 126 121;
+  --sg-shopee:  90 89 86;
+  --sg-tiktok:  48 48 48;
+
+  /* Spacing (4px grid) */
+  --sg-space-1: 0.25rem;
+  --sg-space-2: 0.5rem;
+  --sg-space-3: 0.75rem;
+  --sg-space-4: 1rem;
+  --sg-space-6: 1.5rem;
+  --sg-space-7: 2rem;
+  --sg-space-8: 2rem;
+
+  /* Radius */
+  --sg-radius-sm:   0.375rem;
+  --sg-radius-md:   0.5rem;
+  --sg-radius-lg:   0.75rem;
+  --sg-radius-xl:   1.25rem;
+  --sg-radius-full: 9999px;
+
+  /* Page padding responsive */
+  --sg-page-px: 1rem;
+  --sg-page-py: 1rem;
+
+  /* Brand extras */
+  --sg-metallic:    #B7B5B1;
+  --sg-black:       #141414;
+  --sg-graphite:    #1c1c1c;
+  --sg-gray-deep:   #242424;
+  --sg-gray-mid:    #8e8e8e;
+  --sg-gray-light:  #e2e2e2;
+  --sg-offwhite:    #f4f3ef;
+
+  --sg-success-border:  rgba(21,150,93,0.22);
+  --sg-danger-border:   rgba(201,38,38,0.22);
+  --sg-warning-border:  rgba(161,119,34,0.22);
+  --sg-info-border:     rgba(20,20,20,0.14);
+
+  --sg-meta:    #b8b5ad;
+  --sg-google:  #8e8e8e;
+
+  --sg-card-shadow: 0 22px 58px rgba(20,20,20,0.075),
+                    0 2px 8px rgba(20,20,20,0.04),
+                    inset 0 1px 0 rgba(255,255,255,0.8);
+  --sg-card-border: rgba(20,20,20,0.10);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --sg-page-px: 2rem;
+    --sg-page-py: 2rem;
+  }
+}
+
+/* Page background */
+html { background: var(--sg-page); }
+body {
+  background: linear-gradient(180deg, rgba(255,255,255,0.62), rgba(255,255,255,0) 220px), var(--sg-page);
+  color: var(--sg-page-text);
+  font-family: var(--sg-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* --- Component classes (Next-Dash recovered from old build) --- */
+
+.sg-bg { background-color: #f4f3ef; }
+
+.sg-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--sg-card-border);
+  border-radius: var(--sg-radius-xl);
+  background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,255,255,0.46)), rgba(255,255,255,0.58);
+  box-shadow: var(--sg-card-shadow);
+  color: #141414;
+  backdrop-filter: blur(18px) saturate(1.12);
+  -webkit-backdrop-filter: blur(18px) saturate(1.12);
+}
+
+.sg-card-soft {
+  border: 1px solid rgba(20,20,20,0.06);
+  background: rgba(255,255,255,0.55);
+  border-radius: var(--sg-radius-lg);
+}
+
+.sg-card-graphite {
+  background: linear-gradient(180deg, rgba(255,255,255,0.76), rgba(255,255,255,0.48)), rgba(255,255,255,0.6);
+}
+
+.sg-sidebar-shell {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255,255,255,0.58), rgba(255,255,255,0.36)), rgba(244,243,239,0.72);
+  color: #141414;
+  border-right: 1px solid rgba(183,181,177,0.30);
+  border-radius: 0 1.25rem 1.25rem 0;
+  box-shadow: 18px 0 54px rgba(20,20,20,0.043);
+  backdrop-filter: blur(24px) saturate(1.08);
+  -webkit-backdrop-filter: blur(24px) saturate(1.08);
+}
+
+.sg-light-control {
+  border: 1px solid rgba(20,20,20,0.10);
+  background: rgba(255,255,255,0.54);
+  color: var(--sg-page-text);
+  box-shadow: 0 1px rgba(255,255,255,0.72), 0 12px 32px rgba(20,20,20,0.054);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.sg-page-title {
+  color: var(--sg-page-text);
+  font-family: var(--sg-font-brand);
+  font-size: clamp(1.55rem, 2.5vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.04;
+}
+
+.sg-page-subtitle {
+  color: var(--sg-page-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.sg-brand-watermark {
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+  filter: grayscale(1);
+}
+
+/* Scrollbar — dark thumb on light track */
+.sg-scroll { scrollbar-width: thin; scrollbar-color: rgba(20,20,20,0.18) transparent; }
+.sg-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+.sg-scroll::-webkit-scrollbar-track { background: transparent; }
+.sg-scroll::-webkit-scrollbar-thumb { background-color: rgba(20,20,20,0.18); border-radius: 2px; }
+.sg-scroll::-webkit-scrollbar-thumb:hover { background-color: rgba(20,20,20,0.32); }

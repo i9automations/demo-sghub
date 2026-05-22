@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "SG Hub Bling Session",
+  "version": "0.1.0",
+  "description": "Atualiza a sessao web do Bling na VPS do SG Hub.",
+  "permissions": ["cookies", "storage", "tabs"],
+  "host_permissions": [
+    "https://www.bling.com.br/*",
+    "http://127.0.0.1:8787/*",
+    "http://localhost:8787/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1:5173/*",
+        "http://localhost:5173/*"
+      ],
+      "js": ["content-script.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "SG Hub Bling Session",
+    "default_popup": "popup.html"
+  }
+}

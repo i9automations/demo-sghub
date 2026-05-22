@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SG Hub Bling Session</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <span>SG</span>
+        <div>
+          <h1>Bling Session</h1>
+          <p>Atualiza o cookie web na VPS.</p>
+        </div>
+      </header>
+
+      <label>
+        Agent URL
+        <input id="agentUrl" autocomplete="off" spellcheck="false" />
+      </label>
+
+      <label>
+        Token do agent
+        <input id="agentToken" type="password" autocomplete="off" spellcheck="false" />
+      </label>
+
+      <div class="actions">
+        <button id="openBling" type="button" class="secondary">Abrir Bling</button>
+        <button id="syncSession" type="button" class="primary">Atualizar VPS</button>
+      </div>
+
+      <p id="status" class="status">Abra o Bling logado e clique em Atualizar VPS.</p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

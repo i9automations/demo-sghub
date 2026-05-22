@@ -1,0 +1,45 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build
+dist/
+dist-ssr/
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Env
+.env
+.env.local
+.env.*.local
+.bling-session-agent-token
+
+# OS
+.DS_Store
+Thumbs.db
+.vercel
+.tmp/
+
+# Claude Code local settings (per-user)
+.claude/
+
+# Supabase CLI temp state
+supabase/.temp/
+
+# Playwright / test artifacts
+test-results/
+playwright-report/
+e2e/__screens__/

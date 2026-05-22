@@ -1,0 +1,149 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b0b0b;
+  --surface: #151515;
+  --surface-2: #202020;
+  --border: rgba(242, 241, 237, 0.12);
+  --text: #f2f1ed;
+  --muted: rgba(242, 241, 237, 0.58);
+  --soft: rgba(242, 241, 237, 0.08);
+  --green: #6ee7b7;
+  --yellow: #fcd34d;
+  --red: #fca5a5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 340px;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: 0;
+}
+
+main {
+  padding: 14px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+header > span {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+h1 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.15;
+}
+
+p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+label {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+input {
+  width: 100%;
+  height: 38px;
+  margin-top: 5px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 0 10px;
+  outline: none;
+  font: inherit;
+  font-size: 12px;
+}
+
+input:focus {
+  border-color: rgba(110, 231, 183, 0.4);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+button {
+  height: 38px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+.primary {
+  border-color: rgba(110, 231, 183, 0.32);
+  background: rgba(110, 231, 183, 0.14);
+  color: var(--green);
+}
+
+.secondary {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.status {
+  min-height: 34px;
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  padding: 9px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.status.ok {
+  border-color: rgba(110, 231, 183, 0.28);
+  color: var(--green);
+}
+
+.status.warn {
+  border-color: rgba(252, 211, 77, 0.28);
+  color: var(--yellow);
+}
+
+.status.error {
+  border-color: rgba(252, 165, 165, 0.28);
+  color: var(--red);
+}
