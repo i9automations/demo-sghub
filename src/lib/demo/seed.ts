@@ -2,7 +2,9 @@
  * ────────────────────────────────────────────────────────────────────────
  *  DEMO SEED — 100% fake data (no real Supabase / no network).
  *  Single source of truth for the in-memory mock client.
- *  Theme: "Saint-Germain" semijoias (jewelry). All numbers are fictional.
+ *  Theme: "Saint-Germain" — relógios, óculos e semijoias. All numbers fake.
+ *  Categories follow the app's canonical taxonomy (see useSkuCategories.ts):
+ *  RELÓGIOS · ÓCULOS · SEMIJOIAS · OFERTA OCULTA · OUTROS.
  * ────────────────────────────────────────────────────────────────────────
  */
 
@@ -51,53 +53,57 @@ function monthKey(monthsAgo: number): string {
 const UF = ["SP", "RJ", "MG", "RS", "PR", "SC", "BA", "PE", "CE", "GO", "DF", "ES", "PA", "AM"];
 
 /* ════════════════════════════════════════════════════════════════════════
- *  SKU UNIVERSE — drives stock, sales, hierarchy, kits, demand, quotes, POs
+ *  SKU UNIVERSE — drives stock, sales, hierarchy, kits, demand, quotes, POs.
+ *  categoria/subcategoria use the canonical taxonomy from useSkuCategories.
  * ════════════════════════════════════════════════════════════════════════ */
 type RawSku = {
   sku: string; name: string; categoria: string; subcategoria: string;
-  banho: string; price: number; cost: number; pop: number;
-  ml: number; bling: number; parent?: string;
+  attr: string; price: number; cost: number; pop: number;
+  ml: number; bling: number;
 };
 
-const BANHOS = ["Ouro 18k", "Ródio Branco", "Ouro Rosé"];
-
-// [sku, name, categoria, subcategoria, banho, price, cost, pop(0-1), mlStock, blingStock]
-const RAW: [string, string, string, string, string, number, number, number, number, number][] = [
-  ["AN-SOL-OURO",   "Anel Solitário Cravejado",        "Anéis",        "Solitários",    "Ouro 18k",      189.9,  62, 0.95, 14, 38],
-  ["AN-APA-OURO",   "Anel Aparador Zircônia",          "Anéis",        "Aparadores",    "Ouro 18k",      149.9,  48, 0.78, 0,  9],
-  ["AN-FALG-RODIO", "Anel Falange Liso",               "Anéis",        "Falange",       "Ródio Branco",   59.9,  17, 0.62, 22, 41],
-  ["AN-CHU-ROSE",   "Anel Chuveiro Cristais",          "Anéis",        "Chuveiro",      "Ouro Rosé",     219.9,  74, 0.55, 6,  3],
-  ["CL-PTL-OURO",   "Colar Ponto de Luz",              "Colares",      "Ponto de Luz",  "Ouro 18k",      129.9,  41, 0.92, 31, 52],
-  ["CL-CHK-OURO",   "Choker Veneziana",                "Colares",      "Chokers",       "Ouro 18k",      159.9,  53, 0.85, 18, 27],
-  ["CL-GUR-RODIO",  "Gargantilha Riviera",             "Colares",      "Gargantilhas",  "Ródio Branco",  279.9,  96, 0.48, 4,  0],
-  ["CL-CRU-OURO",   "Colar Crucifixo Cravejado",       "Colares",      "Religiosos",    "Ouro 18k",      139.9,  44, 0.70, 12, 19],
-  ["BR-ARG-OURO",   "Brinco Argola Média",             "Brincos",      "Argolas",       "Ouro 18k",       89.9,  26, 0.97, 44, 63],
-  ["BR-EARC-RODIO", "Ear Cuff Cravejado",              "Brincos",      "Ear Cuffs",     "Ródio Branco",   69.9,  19, 0.81, 27, 35],
-  ["BR-PER-OURO",   "Brinco Pérola Gota",              "Brincos",      "Pérolas",       "Ouro 18k",       99.9,  31, 0.74, 9,  14],
-  ["BR-EST-ROSE",   "Brinco Ponto de Luz Estrela",     "Brincos",      "Pontos de Luz", "Ouro Rosé",      54.9,  15, 0.88, 0,  6],
-  ["PUL-VEN-OURO",  "Pulseira Veneziana",              "Pulseiras",    "Correntes",     "Ouro 18k",      119.9,  37, 0.90, 21, 33],
-  ["PUL-RIV-RODIO", "Pulseira Riviera Cristais",       "Pulseiras",    "Riviera",       "Ródio Branco",  189.9,  64, 0.66, 7,  11],
-  ["PUL-BERL-OURO", "Pulseira Berloque",               "Pulseiras",    "Berloques",     "Ouro 18k",      139.9,  43, 0.59, 15, 22],
-  ["TOR-ELO-OURO",  "Tornozeleira Elo Português",      "Tornozeleiras","Correntes",     "Ouro 18k",       79.9,  22, 0.71, 19, 28],
-  ["TOR-PINGO-ROSE","Tornozeleira Pingentes",          "Tornozeleiras","Pingentes",     "Ouro Rosé",      84.9,  24, 0.52, 3,  5],
-  ["PIE-NOS-RODIO", "Piercing Nostril Zircônia",       "Piercings",    "Nostril",       "Ródio Branco",   39.9,  11, 0.83, 33, 47],
-  ["PIE-TRA-OURO",  "Piercing Tragus Cravejado",       "Piercings",    "Tragus",        "Ouro 18k",       44.9,  13, 0.64, 16, 20],
-  ["CJ-PTL-OURO",   "Conjunto Ponto de Luz",           "Conjuntos",    "Ponto de Luz",  "Ouro 18k",      199.9,  68, 0.86, 11, 17],
-  ["CJ-PER-RODIO",  "Conjunto Pérola Clássico",        "Conjuntos",    "Pérolas",       "Ródio Branco",  229.9,  79, 0.61, 5,  8],
-  ["CJ-ARG-ROSE",   "Conjunto Argola + Colar",         "Conjuntos",    "Argolas",       "Ouro Rosé",     179.9,  58, 0.57, 0,  4],
-  ["AN-INF-OURO",   "Anel Infantil Coração",           "Anéis",        "Infantil",      "Ouro 18k",       49.9,  14, 0.46, 8,  13],
-  ["CL-MAND-OURO",  "Colar Mandala Vazada",            "Colares",      "Mandalas",      "Ouro 18k",      169.9,  56, 0.69, 13, 18],
-  ["BR-ARG-GG",     "Brinco Argola Grande GG",         "Brincos",      "Argolas",       "Ouro 18k",      109.9,  34, 0.73, 24, 30],
-  ["PUL-CART-OURO", "Pulseira Cartier",                "Pulseiras",    "Correntes",     "Ouro 18k",      129.9,  40, 0.67, 10, 16],
-  ["AN-SOL-RODIO",  "Anel Solitário Ródio",            "Anéis",        "Solitários",    "Ródio Branco",  189.9,  62, 0.63, 9,  12],
-  ["CL-PTL-RODIO",  "Colar Ponto de Luz Ródio",        "Colares",      "Ponto de Luz",  "Ródio Branco",  129.9,  41, 0.60, 14, 21],
-  ["BR-ARG-ROSE",   "Brinco Argola Média Rosé",        "Brincos",      "Argolas",       "Ouro Rosé",      89.9,  26, 0.58, 6,  10],
-  ["KIT-PRES-MAE",  "Kit Presente Dia das Mães",       "Conjuntos",    "Kits",          "Ouro 18k",      299.9, 110, 0.50, 0,  7],
+// [sku, name, categoria, subcategoria, attr, price, cost, pop(0-1)]
+const RAW: [string, string, string, string, string, number, number, number][] = [
+  // ── RELÓGIOS ──
+  ["REL-FEM-DOUR",  "Relógio Feminino Dourado",        "RELÓGIOS",     "Relógio Feminino",   "Aço Dourado",     389.9, 132, 0.95],
+  ["REL-FEM-PRAT",  "Relógio Feminino Prata",          "RELÓGIOS",     "Relógio Feminino",   "Aço Prata",       389.9, 132, 0.72],
+  ["REL-MAS-ACO",   "Relógio Masculino Aço",           "RELÓGIOS",     "Relógio Masculino",  "Aço Escovado",    449.9, 158, 0.88],
+  ["REL-MAS-COURO", "Relógio Masculino Couro",         "RELÓGIOS",     "Relógio Masculino",  "Couro Marrom",    429.9, 149, 0.66],
+  ["REL-VINT-OURO", "Relógio Vintage Ouro Velho",      "RELÓGIOS",     "Vintage",            "Ouro Velho",      529.9, 188, 0.54],
+  ["REL-LAN-FEM",   "Relógio Lançamento Feminino Rosé","RELÓGIOS",     "Lançamento Feminino","Rosé",            459.9, 161, 0.78],
+  ["REL-LAN-MAS",   "Relógio Lançamento Masculino Black","RELÓGIOS",   "Lançamento Masculino","Black Matte",    489.9, 172, 0.70],
+  ["REL-FEM-CER",   "Relógio Feminino Cerâmica",       "RELÓGIOS",     "Relógio Feminino",   "Cerâmica Branca", 559.9, 199, 0.49],
+  // ── ÓCULOS ──
+  ["OCS-SOL-AVI",   "Óculos de Sol Aviador",           "ÓCULOS",       "Óculos de sol",      "Metal Dourado",   259.9,  84, 0.97],
+  ["OCS-SOL-ESP",   "Óculos de Sol Aviador Espelhado", "ÓCULOS",       "Óculos de sol",      "Espelhado Azul",  279.9,  91, 0.69],
+  ["OCS-SOL-GAT",   "Óculos de Sol Gatinho",           "ÓCULOS",       "Óculos de sol",      "Acetato Preto",   229.9,  74, 0.85],
+  ["OCS-SOL-QUAD",  "Óculos de Sol Quadrado",          "ÓCULOS",       "Óculos de sol",      "Acetato Tartaruga",239.9, 78, 0.74],
+  ["OCS-GRAU-RED",  "Óculos de Grau Redondo",          "ÓCULOS",       "Óculos de Grau",     "Metal Bronze",    199.9,  62, 0.63],
+  ["OCS-GRAU-RET",  "Óculos de Grau Retangular",       "ÓCULOS",       "Óculos de Grau",     "Acetato Preto",   189.9,  58, 0.71],
+  ["OCS-LENTE-AR",  "Lente de Grau Antirreflexo",      "ÓCULOS",       "Lente de grau",      "Antirreflexo",    149.9,  41, 0.58],
+  // ── SEMIJOIAS ──
+  ["SMJ-AN-SOL",    "Anel Solitário Cravejado",        "SEMIJOIAS",    "Semijoia Feminina",  "Ouro 18k",        149.9,  46, 0.92],
+  ["SMJ-AN-SOL-R",  "Anel Solitário Ródio",            "SEMIJOIAS",    "Semijoia Feminina",  "Ródio Branco",    149.9,  46, 0.61],
+  ["SMJ-CL-PTL",    "Colar Ponto de Luz",              "SEMIJOIAS",    "Semijoia Feminina",  "Ouro 18k",        129.9,  41, 0.90],
+  ["SMJ-BR-ARG",    "Brinco Argola Média",             "SEMIJOIAS",    "Semijoia Feminina",  "Ouro 18k",         89.9,  26, 0.94],
+  ["SMJ-BR-PER",    "Brinco Pérola Gota",              "SEMIJOIAS",    "Semijoia Feminina",  "Ouro 18k",         99.9,  31, 0.73],
+  ["SMJ-PUL-VEN",   "Pulseira Veneziana",              "SEMIJOIAS",    "Semijoia Feminina",  "Ouro 18k",        119.9,  37, 0.80],
+  ["SMJ-MAS-COR",   "Corrente Masculina Grumet",       "SEMIJOIAS",    "Semijoia Masculina", "Ouro 18k",        179.9,  58, 0.67],
+  ["SMJ-MAS-PUL",   "Pulseira Masculina Aço",          "SEMIJOIAS",    "Semijoia Masculina", "Aço Inox",         99.9,  29, 0.55],
+  ["SMJ-PERS-NOME", "Colar Personalizado Nome",        "SEMIJOIAS",    "Semijoia Personalizada","Ouro 18k",     139.9,  44, 0.64],
+  // ── OUTROS ──
+  ["OUT-PRES-KIT",  "Kit Presente Luxo",               "OUTROS",       "Presente",           "Premium",         299.9, 110, 0.52],
+  ["OUT-PORTA-REL", "Porta Relógio Couro",             "OUTROS",       "Porta Relógio",      "Couro Preto",      119.9,  38, 0.46],
+  ["OUT-REL-INF",   "Relógio Infantil Colorido",       "OUTROS",       "Relógio Infantil",   "Silicone",         89.9,  27, 0.50],
+  ["OUT-PRES-CX",   "Caixa Presente Premium",          "OUTROS",       "Presente",           "Premium",          39.9,  12, 0.40],
+  // ── OFERTA OCULTA (excluída da distribuição de demanda) ──
+  ["OFE-OCULTA-01", "Combo Surpresa Relógio + Óculos", "OFERTA OCULTA","Oferta Oculta",      "Surpresa",        349.9, 140, 0.48],
+  ["OFE-OCULTA-02", "Mix Semijoias Outlet",            "OFERTA OCULTA","Oferta Oculta",      "Surpresa",        129.9,  52, 0.44],
 ];
 
 export const SKUS: RawSku[] = RAW.map((r) => ({
-  sku: r[0], name: r[1], categoria: r[2], subcategoria: r[3], banho: r[4],
-  price: r[5], cost: r[6], pop: r[7], ml: r[8], bling: r[9],
+  sku: r[0], name: r[1], categoria: r[2], subcategoria: r[3], attr: r[4],
+  price: r[5], cost: r[6], pop: r[7], ml: 0, bling: 0,
 }));
 
 export const SKU_BY_CODE = new Map(SKUS.map((s) => [s.sku, s]));
@@ -155,18 +161,19 @@ db.bling_stock = SKUS.map((s) => ({
 }));
 
 /* ── SKU status / catalog / categories / hierarchy / kits ─────────────── */
+const DEACTIVATED_SKU = "OUT-PRES-CX"; // one discontinued SKU for realism
 db.sg_sku_status = SKUS.map((s) => ({
   sku: s.sku,
-  is_active: s.sku !== "TOR-PINGO-ROSE", // one deactivated for realism
-  deactivated_at: s.sku === "TOR-PINGO-ROSE" ? iso(40) : null,
-  reason: s.sku === "TOR-PINGO-ROSE" ? "Descontinuado" : null,
+  is_active: s.sku !== DEACTIVATED_SKU,
+  deactivated_at: s.sku === DEACTIVATED_SKU ? iso(40) : null,
+  reason: s.sku === DEACTIVATED_SKU ? "Descontinuado" : null,
   stock_type: "physical",
   updated_at: iso(rint(0, 30)),
 }));
 
 db.sg_sku_catalog = SKUS.map((s) => ({
   sku: s.sku,
-  details: `${s.name} — Banho ${s.banho}. Categoria ${s.categoria} / ${s.subcategoria}.`,
+  details: `${s.name} — ${s.attr}. Categoria ${s.categoria} / ${s.subcategoria}.`,
   updated_at: iso(rint(0, 60)),
 }));
 
@@ -178,16 +185,16 @@ db.sg_sku_categories = SKUS.map((s) => ({
 
 // Hierarchy. The Supply stock view only renders SKUs marked as "parents"
 // (a self-row where child_sku === parent_sku). So every non-variant SKU is its
-// own parent, and three groups collapse a banho-variant under a parent.
+// own parent, and three groups collapse a color/banho variant under a parent.
 const GROUP_CHILDREN: Record<string, string[]> = {
-  "AN-SOL-OURO": ["AN-SOL-RODIO"],
-  "CL-PTL-OURO": ["CL-PTL-RODIO"],
-  "BR-ARG-OURO": ["BR-ARG-ROSE"],
+  "REL-FEM-DOUR": ["REL-FEM-PRAT"],
+  "OCS-SOL-AVI": ["OCS-SOL-ESP"],
+  "SMJ-AN-SOL": ["SMJ-AN-SOL-R"],
 };
 const GROUP_NAMES: Record<string, string> = {
-  "AN-SOL-OURO": "Anel Solitário (todos os banhos)",
-  "CL-PTL-OURO": "Colar Ponto de Luz (todos os banhos)",
-  "BR-ARG-OURO": "Brinco Argola (todos os banhos)",
+  "REL-FEM-DOUR": "Relógio Feminino (cores)",
+  "OCS-SOL-AVI": "Óculos de Sol Aviador (cores)",
+  "SMJ-AN-SOL": "Anel Solitário (banhos)",
 };
 const CHILD_SKUS = new Set(Object.values(GROUP_CHILDREN).flat());
 
@@ -204,7 +211,7 @@ for (const s of SKUS) {
     updated_at: iso(rint(0, 40)),
   });
 }
-// 2. Attach the banho-variants as children of their group parent.
+// 2. Attach the variants as children of their group parent.
 for (const [parent, children] of Object.entries(GROUP_CHILDREN)) {
   for (const child of children) {
     db.sg_sku_hierarchy.push({
@@ -218,20 +225,20 @@ for (const [parent, children] of Object.entries(GROUP_CHILDREN)) {
   }
 }
 
-// Kits
+// Kit — "Kit Presente Luxo" bundles a semijoia + brinco + óculos
 const kitId = uid("kit");
 db.sg_sku_kits = [{
   id: kitId,
-  kit_sku: "KIT-PRES-MAE",
-  kit_name: "Kit Presente Dia das Mães",
+  kit_sku: "OUT-PRES-KIT",
+  kit_name: "Kit Presente Luxo",
   is_active: true,
   created_at: iso(70),
   updated_at: iso(10),
 }];
 db.sg_kit_components = [
-  { id: uid("kitc"), kit_id: kitId, parent_sku: "CL-PTL-OURO", quantity: 1, created_at: iso(70) },
-  { id: uid("kitc"), kit_id: kitId, parent_sku: "BR-EST-ROSE", quantity: 1, created_at: iso(70) },
-  { id: uid("kitc"), kit_id: kitId, parent_sku: "AN-FALG-RODIO", quantity: 1, created_at: iso(70) },
+  { id: uid("kitc"), kit_id: kitId, parent_sku: "SMJ-CL-PTL", quantity: 1, created_at: iso(70) },
+  { id: uid("kitc"), kit_id: kitId, parent_sku: "SMJ-BR-PER", quantity: 1, created_at: iso(70) },
+  { id: uid("kitc"), kit_id: kitId, parent_sku: "OCS-SOL-GAT", quantity: 1, created_at: iso(70) },
 ];
 
 /* ── Monthly demand history (12 months, seasonal) ─────────────────────── */
@@ -271,11 +278,11 @@ db.sg_demand_snapshots = [];
  *  SUPPLIERS + QUOTE FLOW (the interactive heart of Supply)
  * ════════════════════════════════════════════════════════════════════════ */
 const SUPPLIER_DEFS = [
-  ["Ourivesaria Paulista Ltda", "Carlos Menezes", "comercial@ourivesariapaulista.com.br", "(11) 3255-1020"],
-  ["Banhos & Cia Acabamentos", "Renata Lopes", "vendas@banhosecia.com.br", "(11) 4002-8922"],
-  ["Fundição São José", "Antônio Ribeiro", "contato@fundicaosaojose.com.br", "(11) 2871-4455"],
+  ["Time Master Importação", "Carlos Menezes", "comercial@timemaster.com.br", "(11) 3255-1020"],
+  ["Optical Trade Brasil", "Renata Lopes", "vendas@opticaltrade.com.br", "(11) 4002-8922"],
+  ["Ourivesaria Paulista Ltda", "Antônio Ribeiro", "contato@ourivesariapaulista.com.br", "(11) 2871-4455"],
   ["Prata Nobre Indústria", "Juliana Castro", "comercial@pratanobre.com.br", "(11) 3661-7788"],
-  ["Acabamentos Premium SP", "Marcos Tavares", "premium@acabamentossp.com.br", "(11) 5511-3344"],
+  ["Visione Acessórios SP", "Marcos Tavares", "premium@visione.com.br", "(11) 5511-3344"],
   ["MetalArt Joias", "Fernanda Dias", "fernanda@metalart.com.br", "(11) 9 8123-4567"],
 ];
 db.sg_suppliers = SUPPLIER_DEFS.map(([name, contact, email, phone], i) => ({
@@ -301,13 +308,11 @@ db.sg_quote_payments = [];
 db.sg_purchase_orders = [];
 db.sg_purchase_order_items = [];
 
-const PO_STATUSES = ["pending", "em_producao", "em_transito", "aguardando_custo", "entregue"];
-
 function buildQuoteProcess(opts: {
   name: string;
   status: "open" | "quoting" | "finalized";
   skus: string[];
-  inviteSuppliers: number; // how many suppliers invited
+  inviteSuppliers: number;
   withResponses: boolean;
   withAllocations: boolean;
   daysAgo: number;
@@ -322,7 +327,6 @@ function buildQuoteProcess(opts: {
   };
   db.sg_quote_processes.push(proc);
 
-  // items
   const items = opts.skus.map((sku) => {
     const s = SKU_BY_CODE.get(sku)!;
     const item = {
@@ -330,7 +334,7 @@ function buildQuoteProcess(opts: {
       process_id: proc.id,
       sku,
       quantity: rint(50, 400),
-      bath_type: s.banho,
+      bath_type: s.attr,
       tool_type: rnd() > 0.6 ? pick(["Molde A", "Molde B", "Ferramenta nova"]) : null,
       is_sample: rnd() > 0.85,
       notes: null,
@@ -343,7 +347,6 @@ function buildQuoteProcess(opts: {
 
   if (opts.inviteSuppliers <= 0) return { proc, items };
 
-  // invitations (use active suppliers)
   const activeSuppliers = SUP.filter((s) => s.is_active);
   const invitedSuppliers = activeSuppliers.slice(0, opts.inviteSuppliers);
   for (const sup of invitedSuppliers) {
@@ -384,7 +387,6 @@ function buildQuoteProcess(opts: {
     }
   }
 
-  // allocations (pick the min-price supplier per item)
   if (opts.withAllocations) {
     for (const item of items) {
       const responses = db.sg_quote_responses.filter(
@@ -397,7 +399,6 @@ function buildQuoteProcess(opts: {
 
       let purchaseOrderId: string | null = null;
       if (confirmed) {
-        // create a purchase order from this allocation
         const sup = SUP.find((s) => s.id === db.sg_quote_invitations.find((iv) => iv.id === best.invitation_id)!.supplier_id)!;
         const po = makePurchaseOrder({
           name: `${proc.name} — ${sup.name}`,
@@ -422,7 +423,6 @@ function buildQuoteProcess(opts: {
       };
       db.sg_quote_allocations.push(alloc);
 
-      // payment schedule for confirmed allocations
       if (confirmed) {
         const total = round2(best.proposed_price * item.quantity);
         const installments = rint(2, 3);
@@ -432,7 +432,7 @@ function buildQuoteProcess(opts: {
             id: uid("pay"),
             allocation_id: alloc.id,
             amount: round2(total / installments),
-            due_date: ymd(-(p * 30)), // future-ish due dates
+            due_date: ymd(-(p * 30)),
             status: paid ? "paid" : "pending",
             paid_at: paid ? iso(5) : null,
             notes: p === 0 ? "Entrada" : `Parcela ${p + 1}/${installments}`,
@@ -483,39 +483,39 @@ function makePurchaseOrder(opts: {
 // Three processes covering the full lifecycle
 buildQuoteProcess({
   name: "Coleção Verão 2026", status: "finalized",
-  skus: ["AN-SOL-OURO", "CL-PTL-OURO", "BR-ARG-OURO", "PUL-VEN-OURO"],
+  skus: ["REL-FEM-DOUR", "OCS-SOL-AVI", "SMJ-CL-PTL", "SMJ-BR-ARG"],
   inviteSuppliers: 4, withResponses: true, withAllocations: true, daysAgo: 45,
 });
 buildQuoteProcess({
-  name: "Reposição Anéis Q2", status: "quoting",
-  skus: ["AN-APA-OURO", "AN-CHU-ROSE", "AN-FALG-RODIO"],
+  name: "Reposição Relógios Q2", status: "quoting",
+  skus: ["REL-MAS-ACO", "REL-VINT-OURO", "REL-LAN-FEM"],
   inviteSuppliers: 3, withResponses: true, withAllocations: true, daysAgo: 18,
 });
 buildQuoteProcess({
-  name: "Lançamento Chokers & Gargantilhas", status: "open",
-  skus: ["CL-CHK-OURO", "CL-GUR-RODIO", "CL-MAND-OURO"],
+  name: "Lançamento Óculos Verão", status: "open",
+  skus: ["OCS-GRAU-RED", "OCS-SOL-GAT", "OCS-LENTE-AR"],
   inviteSuppliers: 0, withResponses: false, withAllocations: false, daysAgo: 4,
 });
 
-// A few standalone purchase orders (not from quote flow) for variety
+// Standalone purchase orders (not from quote flow) for variety
 makePurchaseOrder({
-  name: "Pedido Rotina — Brincos", status: "entregue",
+  name: "Pedido Rotina — Semijoias", status: "entregue",
   items: [
-    { sku: "BR-ARG-OURO", quantity: 300, total_cost: 7800 },
-    { sku: "BR-EARC-RODIO", quantity: 200, total_cost: 3800 },
+    { sku: "SMJ-BR-ARG", quantity: 300, total_cost: 7800 },
+    { sku: "SMJ-BR-PER", quantity: 200, total_cost: 6200 },
   ],
   notes: "Reposição mensal", daysAgo: 30,
 });
 makePurchaseOrder({
-  name: "Pedido Urgente — Ruptura", status: "em_transito",
-  items: [{ sku: "CL-GUR-RODIO", quantity: 150, total_cost: 14400 }],
+  name: "Pedido Urgente — Ruptura Óculos", status: "em_transito",
+  items: [{ sku: "OCS-GRAU-RED", quantity: 150, total_cost: 9300 }],
   notes: "Cobrir ruptura de estoque", daysAgo: 9,
 });
 makePurchaseOrder({
   name: "Pedido Pré-Natal", status: "pending",
   items: [
-    { sku: "CJ-PTL-OURO", quantity: 120, total_cost: 8160 },
-    { sku: "KIT-PRES-MAE", quantity: 80, total_cost: 8800 },
+    { sku: "OUT-PRES-KIT", quantity: 120, total_cost: 13200 },
+    { sku: "SMJ-PERS-NOME", quantity: 80, total_cost: 3520 },
   ],
   notes: null, daysAgo: 2,
 });
@@ -532,18 +532,10 @@ makePurchaseOrder({
 /* ════════════════════════════════════════════════════════════════════════
  *  ORDER TABLES (recent lists + sales map by state)
  * ════════════════════════════════════════════════════════════════════════ */
-function topSkus(channel: string, n: number): RawSku[] {
-  return [...SKUS]
-    .map((s) => ({ s, w: s.pop * (CHANNEL_AFFINITY[channel] ?? 1) * rfloat(0.6, 1.4) }))
-    .sort((a, b) => b.w - a.w)
-    .slice(0, n)
-    .map((x) => x.s);
-}
-
 // Mercado Livre
 db.mercadolivre_orders = [];
 for (let i = 0; i < 120; i++) {
-  const total = round2(rfloat(70, 600));
+  const total = round2(rfloat(90, 700));
   db.mercadolivre_orders.push({
     id: rint(2000000000, 2999999999),
     status: rnd() > 0.06 ? "paid" : "cancelled",
@@ -561,7 +553,7 @@ for (let i = 0; i < 120; i++) {
 db.nuvemshop_orders = [];
 for (let i = 0; i < 140; i++) {
   const store = rnd() > 0.35 ? "1116055" : "4766214";
-  const total = round2(store === "4766214" ? rfloat(400, 2500) : rfloat(90, 700));
+  const total = round2(store === "4766214" ? rfloat(500, 3000) : rfloat(120, 800));
   const paid = rnd() > 0.05;
   db.nuvemshop_orders.push({
     id: rint(30000000, 39999999),
@@ -584,7 +576,7 @@ for (let i = 0; i < 140; i++) {
 db.shopee_orders = [];
 const SHOPEE_OK = ["PROCESSED", "SHIPPED", "READY_TO_SHIP", "TO_CONFIRM_RECEIVE", "COMPLETED"];
 for (let i = 0; i < 90; i++) {
-  const total = round2(rfloat(50, 350));
+  const total = round2(rfloat(80, 450));
   db.shopee_orders.push({
     id: uid("shp"),
     order_sn: "2604" + rint(100000000, 999999999),
@@ -604,7 +596,7 @@ for (let i = 0; i < 90; i++) {
 db.tiktok_orders = [];
 const TIKTOK_OK = ["COMPLETED", "DELIVERED", "IN_TRANSIT", "AWAITING_SHIPMENT"];
 for (let i = 0; i < 80; i++) {
-  const sub = round2(rfloat(45, 320));
+  const sub = round2(rfloat(70, 420));
   const cancelled = rnd() < 0.07;
   db.tiktok_orders.push({
     id: "5769" + rint(10000000, 99999999),
@@ -626,6 +618,7 @@ for (let i = 0; i < 80; i++) {
  * ════════════════════════════════════════════════════════════════════════ */
 const ATACADO_META = "act_1322536366323939";
 const SITE_META = "act_9988776655443322";
+const AD_CATS = ["RELÓGIOS", "ÓCULOS", "SEMIJOIAS", "OUTROS"];
 
 // Mercado Livre ads — sentinel campaign "_total_" with two ad types
 db.mercadolivre_ads_daily = [];
@@ -651,13 +644,12 @@ db.meta_ads = [];
 db.meta_creatives = [];
 db.meta_creative_sku = [];
 db.meta_daily_insights = [];
-const META_CATS = ["Anéis", "Colares", "Brincos", "Pulseiras", "Conjuntos"];
 const metaAccounts = [SITE_META, ATACADO_META];
 let metaCreativeIdx = 0;
 for (const acct of metaAccounts) {
   for (let c = 0; c < 4; c++) {
     const campId = uid("metacamp");
-    const cat = META_CATS[c % META_CATS.length];
+    const cat = AD_CATS[c % AD_CATS.length];
     db.meta_campaigns.push({
       id: campId, account_id: acct,
       name: `${acct === ATACADO_META ? "Atacado" : "Site"} — ${cat} ${c + 1}`,
@@ -669,7 +661,7 @@ for (const acct of metaAccounts) {
       const creativeId = uid("metacrea");
       db.meta_creatives.push({
         id: creativeId, account_id: acct, name: `Criativo ${cat} ${a + 1}`,
-        title: `${cat} Saint-Germain`, body: "Semijoias com garantia.",
+        title: `${cat} Saint-Germain`, body: "Acessórios com garantia.",
         call_to_action_type: "SHOP_NOW", link_url: "https://demo.saint-germain.com",
         image_url: null, video_id: null, video_url: null, thumbnail_url: null,
         product_category: cat,
@@ -707,7 +699,7 @@ const G_TYPES = ["SEARCH", "SHOPPING", "PERFORMANCE_MAX"];
 for (let c = 0; c < 3; c++) {
   const campId = uid("gcamp");
   const type = G_TYPES[c];
-  const cat = META_CATS[c % META_CATS.length];
+  const cat = AD_CATS[c % AD_CATS.length];
   db.google_ads_campaigns.push({
     id: campId, name: `Google ${type} — ${cat}`, status: "ENABLED",
     advertising_channel_type: type, bidding_strategy_type: "MAXIMIZE_CONVERSIONS",
@@ -757,7 +749,7 @@ db.fiscal_cancellation_audited_orders = [];
 for (let i = 0; i < 48; i++) {
   const m = pick(MARKETPLACES);
   const decision = pick(DECISION_STATUSES);
-  const amount = round2(rfloat(60, 800));
+  const amount = round2(rfloat(90, 900));
   const hasReturn = ["emitted", "resolved_no_action"].includes(decision);
   const eventAt = iso(rint(0, 40));
   db.fiscal_cancellation_audited_orders.push({
@@ -842,7 +834,7 @@ for (let i = 0; i < 36; i++) {
     issuer_cnpj: pick(SUPPLIER_CNPJS),
     issuer_name: pick(SUPPLIER_DEFS.map((s) => s[0])),
     recipient_cnpj: SG_CNPJ,
-    recipient_name: "Saint-Germain Semijoias Ltda",
+    recipient_name: "Saint-Germain Acessórios Ltda",
     invoice_number: rint(1000, 99999).toString(),
     invoice_series: "1",
     issued_at: iso(issuedDays),
@@ -871,7 +863,7 @@ db.mercadolivre_billing_summary_items = [];
 db.mercadolivre_billing_period_payments = [];
 
 for (let i = 0; i < 60; i++) {
-  const paid = round2(rfloat(80, 600));
+  const paid = round2(rfloat(120, 700));
   const charges = round2(paid * rfloat(0.12, 0.2));
   db.ml_finance_consolidated_orders.push({
     order_id: rint(2000000000, 2999999999).toString(),

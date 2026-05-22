@@ -48,6 +48,18 @@ test("demo: login + navigate Dashboard / Supply / Canais without crashes", async
   await page.waitForTimeout(1500);
   await page.screenshot({ path: "e2e/__screens__/04-supply-invoice.png", fullPage: true });
 
+  // Supply — Demand Planning (category distribution must fill, not be 0%)
+  await page.goto("/supply?view=demanda");
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(3000);
+  await page.screenshot({ path: "e2e/__screens__/06-supply-demanda.png", fullPage: true });
+
+  // Supply — Order Recommendation
+  await page.goto("/supply?view=recomendacao");
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: "e2e/__screens__/07-supply-recomendacao.png", fullPage: true });
+
   // Canais
   await page.goto("/canais");
   await page.waitForLoadState("networkidle");
